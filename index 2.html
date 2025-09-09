@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Task Tracker — PAN / EPIC / Schedule Tribe</title>
+  <style>
+    /* Replace/Add these typography variables and core rules near top of stylesheet */
+:root{
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --base-size: 16px;        /* base font size */
+  --small-size: 13px;
+  --muted-size: 13px;
+  --lead-size: 18px;
+  --line-h: 1.45;
+  --card-pad: 16px;
+  /* existing color variables... */
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --muted:#6b6b75;
+  --accent:#0f172a;
+  --primary:#2563eb;
+  --surface-2:#f8fafc;
+  --success:#10b981;
+  --danger:#ef4444;
+  --glass: rgba(255,255,255,0.6);
+}
+
+/* apply base sizing */
+html { font-size: var(--base-size); }
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem; /* 16px */
+  line-height: var(--line-h);
+  color: #382b22;
+  background: #f9f6f7;
+  margin: 0;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 100vh;
+}
+
+/* headings */
+h1 { font-size: 1.125rem; margin:0; font-weight:700; line-height:1.2; color: var(--accent); }
+h2 { font-size: 1rem; margin:0; font-weight:700; line-height:1.25; color: var(--accent); }
+
+/* labels and muted text */
+label { font-size: var(--small-size); color: var(--muted); display:block; margin-bottom:6px; }
+.muted { font-size: var(--muted-size); color: var(--muted); }
+
+/* form controls */
+input, select, textarea {
+  font-family: inherit;
+  font-size: 0.9375rem; /* ~15px */
+  line-height: 1.35;
+}
+
+/* table typography */
+th, td { font-size: 0.9375rem; color: #24303a; }
+th { font-size: 0.8125rem; color: var(--muted); letter-spacing:0.8px; }
+
+/* pills */
+.pill { font-size: 0.875rem; padding:6px 12px; }
+
+/* buttons: override any earlier small rule that forced 5px */
+button {
+  font-family: inherit;
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.3;
+  padding: 9px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/* keep small variant slightly smaller */
+button.small { font-size: 0.875rem; padding:7px 10px; }
+
+/* ghost buttons: keep consistent visual weight */
+button.ghost { font-size: 0.9375rem; padding:9px 12px; }
+
+/* compact helpers */
+.actions { gap:12px; align-items:center; }
+
+/* adjust card padding to use variable */
+.card { padding: var(--card-pad); }
+
+/* ensure the add/clear overrides remain readable (keeps previous fix) */
+#addBtn, #clearBtn {
+  font-size: 0.9375rem !important;
+  line-height: 1.2;
+  width: auto !important;
+  min-width: 120px;
+  padding: 9px 14px;
+}
+
+/* small-screen tweaks */
+@media (max-width:920px){
+  form{grid-template-columns:1fr}
+  .full{grid-column:span 1}
+  .controls{gap:8px}
+  .pill { padding:6px 10px; font-size: 0.85rem; }
+  button { width: auto; }
+}
+
+    *{box-sizing:border-box}
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: #f9f6f7;
+      margin: 0;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #382b22;
+      min-height: 100vh;
+    }
+    .container {
+      /* allow the container to grow up to the original layout width while remaining responsive */
+      width: min(1020px, 96%);
+      max-width: 1020px;
+      display: block;
+      background: #fff0f0;
+      padding: 20px 22px 22px 22px;
+      border: 1.5px solid #f3dbe3;
+      border-radius: 1.1em;
+      margin: 0;
+      box-shadow: 0 2px 16px 0 rgba(185,133,151,0.07);
+      transition: box-shadow 0.2s;
+      overflow: auto;
+      max-height: calc(100vh - 56px);
+    }
+    .container:hover {
+      box-shadow: 0 4px 32px 0 rgba(185,133,151,0.13);
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    h1{font-size:20px;margin:0;font-weight:600;letter-spacing:0.2px}
+    header .meta{margin-left:auto;color:var(--muted);font-size:13px}
+
+    .card{
+      background:linear-gradient(180deg,var(--card),#fbfdff);
+      padding:16px;
+      border-radius:12px;
+      box-shadow:0 10px 30px rgba(16,24,40,0.06);
+      border:1px solid rgba(16,24,40,0.03);
+    }
+
+    /* Layered entry form: visually sits above the list/table below */
+    #entryForm.layered{
+      position:relative; /* creates a stacking context */
+      z-index:6; /* higher than table elements */
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9));
+      backdrop-filter: blur(6px);
+      box-shadow:0 12px 30px rgba(16,24,40,0.12);
+      border-radius:12px;
+      padding:14px;
+      margin-bottom:-22px; /* overlap the content below to create a layered feel */
+      border:1px solid rgba(16,24,40,0.04);
+    }
+
+    /* make sure the table sits underneath */
+    .table-wrap{position:relative;z-index:1;margin-top:28px;border-radius:8px;border:1px solid rgba(15,23,42,0.03)}
+
+    form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input,select,textarea,button{
+      font-family:inherit;
+      font-size:14px;
+    }
+    input,select,textarea{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(15,23,42,0.06);
+      background:var(--surface-2);
+      transition:box-shadow .12s, border-color .12s, transform .06s;
+      outline:none;
+    }
+    input:focus,select:focus,textarea:focus{
+      box-shadow:0 6px 18px rgba(37,99,235,0.08);
+      border-color:var(--primary);
+      transform:translateY(-1px);
+    }
+    textarea{resize:vertical;min-height:56px}
+    .full{grid-column:span 3}
+    .actions{display:flex;gap:10px;align-items:center}
+    button{
+      padding:9px 14px;border-radius:10px;border:0;background:var(--primary);color:white;cursor:pointer;
+      box-shadow:0 4px 12px rgba(37,99,235,0.12);
+    }
+    button.ghost{
+      background:transparent;color:var(--accent);border:1px solid rgba(15,23,42,0.06);box-shadow:none;
+    }
+    button.small{padding:7px 10px;border-radius:8px;font-size:13px}
+    button.ghost.small{background:transparent}
+    .controls{display:flex;gap:10px;align-items:center;margin:14px 0;flex-wrap:wrap}
+    .table-wrap{overflow:auto;margin-top:12px;border-radius:8px;border:1px solid rgba(15,23,42,0.03)}
+    table{width:100%;border-collapse:collapse;background:transparent}
+    th,td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(15,23,42,0.03);font-size:13px}
+    th{background:linear-gradient(180deg,#ffffff,#fbfdff);position:sticky;top:0;z-index:2;text-transform:uppercase;font-size:12px;color:var(--muted);letter-spacing:0.8px}
+    tbody tr:hover{background:linear-gradient(90deg, rgba(37,99,235,0.03), rgba(37,99,235,0.01))}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px}
+  /* use theme colors for clarity */
+  .paid{background:rgba(16,185,129,0.08);color:var(--success);border:1px solid rgba(16,185,129,0.12);font-weight:600}
+  .notpaid{background:rgba(239,68,68,0.06);color:var(--danger);border:1px solid rgba(239,68,68,0.10);font-weight:600}
+  /* status colors: pending = red, processing = yellow, complete = green */
+  .status-pending{background:rgba(239,68,68,0.08);color:var(--danger);border:1px solid rgba(239,68,68,0.12);font-weight:600}
+  .status-processing{background:rgba(245,158,11,0.08);color:#92400e;border:1px solid rgba(245,158,11,0.12);font-weight:600}
+  .status-complete{background:rgba(16,185,129,0.08);color:var(--success);border:1px solid rgba(16,185,129,0.12);font-weight:600}
+    /* Make selects look and feel like pills */
+    select.pill{
+      -webkit-appearance:none;appearance:none;
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid rgba(15,23,42,0.06);
+      background:transparent;
+      cursor:pointer;
+      color:inherit;
+      min-width:86px;
+      text-align:center;
+    }
+    /* remove small arrow on some browsers by hiding background; add a subtle caret using a background SVG */
+    select.pill{background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 7l4 4 4-4' stroke='%23222' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 8px center; background-size:12px; padding-right:26px}
+
+    /* visually hidden but available to screen readers if needed */
+    .sr-only{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;border:0;padding:0;margin:-1px}
+
+    /* toast / undo snackbar */
+    .undo-toast{position:fixed;right:18px;bottom:18px;background:#0b1220;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(2,6,23,0.4);display:flex;gap:10px;align-items:center;font-size:13px;z-index:1000}
+    .undo-toast button{background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer}
+    .small{font-size:12px;padding:6px 8px}
+    .right{margin-left:auto}
+    .search{flex:1;min-width:180px;padding:9px 12px;border-radius:10px;border:1px solid rgba(15,23,42,0.06)}
+    .muted{color:var(--muted);font-size:13px}
+    @media (max-width:920px){form{grid-template-columns:1fr} .full{grid-column:span 1} .controls{gap:8px}}
+
+    .receipt-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+      letter-spacing: 0.04em;
+    }
+    .date {
+      text-align: center;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      color: #a08a8a;
+    }
+    .line {
+      border-top: 1.5px dashed #b18597;
+      margin: 10px 0 10px 0;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
+      font-size: 1rem;
+      color: #382b22;
+    }
+    .item small {
+      display: block;
+      font-size: 0.75em;
+      color: #b18597;
+      margin-top: 1px;
+    }
+    .total {
+      font-weight: 700;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.08rem;
+      color: #382b22;
+    }
+    input {
+      margin: 7px 0 14px 0;
+      padding: 0.6em 1em;
+      width: 150px;
+      max-width: 100%;
+      border: 1.5px solid #f3dbe3;
+      border-radius: 0.5em;
+      font-size: 1rem;
+      background: #fff;
+      color: #382b22;
+      transition: border 0.18s;
+      box-sizing: border-box;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    input:focus {
+      border: 1.5px solid #b18597;
+      outline: none;
+      background: #fff7fa;
+    }
+    button {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      outline: none;
+      border: 0;
+      vertical-align: middle;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 5px;
+      margin: 5px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button.learn-more {
+      font-weight: 600;
+      color: #382b22;
+      text-transform: uppercase;
+      padding: 0.5em 1.1em;
+      background: #fff0f0;
+      border: 1px solid #b18597;
+      border-radius: 0.5em;
+      -webkit-transform-style: preserve-3d;
+      transform-style: preserve-3d;
+      -webkit-transition: background 150ms cubic-bezier(0, 0, 0.58, 1), -webkit-transform 150ms cubic-bezier(0, 0, 0.58, 1);
+      transition: transform 150ms cubic-bezier(0, 0, 0.58, 1), background 150ms cubic-bezier(0, 0, 0.58, 1), -webkit-transform 150ms cubic-bezier(0, 0, 0.58, 1);
+      box-sizing: border-box;
+      display: flex;
+      align-items: centre;
+      justify-content: center;
+      gap: 0.4em;
+      font-size: 14px;
+      min-height: 30px;
+      line-height: 1.2;
+      width: 200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    button.learn-more::before {
+      position: absolute;
+      content: '';
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #f9c4d2;
+      border-radius: inherit;
+      -webkit-box-shadow: 0 0 0 2px #b18597, 0 0.625em 0 0 #ffe3e2;
+      box-shadow: 0 0 0 2px #b18597, 0 0.625em 0 0 #ffe3e2;
+      -webkit-transform: translate3d(0, 0.75em, -1em);
+      transform: translate3d(0, 0.75em, -1em);
+      transition: transform 150ms cubic-bezier(0, 0, 0.58, 1), box-shadow 150ms cubic-bezier(0, 0, 0.58, 1), -webkit-transform 150ms cubic-bezier(0, 0, 0.58, 1), -webkit-box-shadow 150ms cubic-bezier(0, 0, 0.58, 1);
+      z-index: 0;
+    }
+    button.learn-more:hover {
+      background: #ffe9e9;
+      -webkit-transform: translate(0, 0.25em);
+      transform: translate(0, 0.25em);
+    }
+    button.learn-more:hover::before {
+      -webkit-box-shadow: 0 0 0 2px #b18597, 0 0.5em 0 0 #ffe3e2;
+      box-shadow: 0 0 0 2px #b18597, 0 0.5em 0 0 #ffe3e2;
+      -webkit-transform: translate3d(0, 0.5em, -1em);
+      transform: translate3d(0, 0.5em, -1em);
+    }
+    button.learn-more:active {
+      background: #ffe9e9;
+      -webkit-transform: translate(0em, 0.75em);
+      transform: translate(0em, 0.75em);
+    }
+    button.learn-more:active::before {
+      -webkit-box-shadow: 0 0 0 2px #b18597, 0 0 #ffe3e2;
+      box-shadow: 0 0 0 2px #b18597, 0 0 #ffe3e2;
+      -webkit-transform: translate3d(0, 0, -1em);
+      transform: translate3d(0, 0, -1em);
+    }
+    #buttons {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .receipt-info {
+      font-size: 0.95em;
+      text-align: center;
+      margin-bottom: 7px;
+      color: #b18597;
+      letter-spacing: 0.03em;
+    }
+    .action-btn {
+      width: auto !important;
+      padding: 5px !important;
+      font-size: 12px !important;
+      margin-left: 8px !important;
+      background: transparent !important;
+      color: #1C274C !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+    .receipt-select { transform: scale(1.1); margin-right:4px; }
+  .receipt-row { position: relative; }
+  .check-wrap { position: relative; display:inline-block; width:28px; height:28px; vertical-align:middle; }
+  .check-wrap .row-actions {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    display:flex; justify-content:center; align-items:center;
+    gap:6px; pointer-events: none; z-index: 1200;
+  }
+  .check-wrap .row-actions .action-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    background: transparent;
+    color: #111; border: none; box-shadow: none; font-size:14px;
+    transition: transform .12s ease, opacity .12s ease;
+    opacity: 0; transform: translateY(6px) scale(.95);
+    pointer-events: none; padding: 0;
+  }
+  .receipt-actions {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  margin-left: auto;
+  }
+  .receipt-meta {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 12px;
+    min-width: 0;
+  }
+  .receipt-row {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  @media (max-width: 480px) {
+    .receipt-row { padding-left: 10px !important; padding-right: 10px !important; font-size: 13px; }
+    .receipt-actions .action-btn { padding: 6px; }
+  }
+  .receipt-actions .action-btn {
+    position: relative;
+    pointer-events: auto;
+    opacity: 1;
+    transform: none;
+    width: auto; height: auto; border-radius: 0;
+    display:inline-flex; align-items:center; justify-content:center;
+    background: transparent; color: #1C274C; border: none; box-shadow: none; font-size:14px; padding: 4px;
+  }
+  .receipt-actions .action-btn svg { width: 16px; height: 16px; }
+  .check-wrap .row-actions .act-1 { transform: translateX(-10px) translateY(6px) scale(.95) rotate(-12deg); }
+  .check-wrap .row-actions .act-2 { transform: translateX(0px) translateY(6px) scale(.95) rotate(0deg); }
+  .check-wrap .row-actions .act-3 { transform: translateX(10px) translateY(6px) scale(.95) rotate(12deg); }
+  .receipt-row.checked .check-wrap .row-actions { pointer-events: auto; }
+  .receipt-row.checked .check-wrap .row-actions .act-1 { opacity: 1; transform: translateX(-14px) translateY(0) scale(1) rotate(-18deg); pointer-events: auto; }
+  .receipt-row.checked .check-wrap .row-actions .act-2 { opacity: 1; transform: translateX(0px) translateY(0) scale(1) rotate(0deg); pointer-events: auto; }
+  .receipt-row.checked .check-wrap .row-actions .act-3 { opacity: 1; transform: translateX(14px) translateY(0) scale(1) rotate(18deg); pointer-events: auto; }
+  .check-wrap .row-actions .action-btn:hover { transform: translateY(-6px) scale(1.06); }
+  .check-wrap .row-actions .action-btn:focus { outline: 2px solid #1976d2; outline-offset: 2px; border-radius:50%; }
+    @media print {
+      @page { size: 72mm auto; margin: 0; }
+      body { background: #fff; margin: 0; padding: 0; }
+      body > * { display: none; }
+      .container { display: block !important; width: 72mm !important; margin: 0 auto !important; border: none !important; }
+      .container * { color: #000 !important; }
+    }
+    .continue-application {
+      --color: #fff;
+      --background: #404660;
+      --background-hover: #3A4059;
+      --background-left: #2B3044;
+      --folder: #F3E9CB;
+      --folder-inner: #BEB393;
+      --paper: #FFFFFF;
+      --paper-lines: #BBC1E1;
+      --paper-behind: #E1E6F9;
+      --pencil-cap: #fff;
+      --pencil-top: #275EFE;
+      --pencil-middle: #fff;
+      --pencil-bottom: #5C86FF;
+      --shadow: rgba(13, 15, 25, .2);
+      border: none;
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 19px;
+      appearance: none;
+      -webkit-appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      padding: 17px 29px 17px 69px;
+      transition: background 0.3s;
+      color: var(--color);
+      background: var(--bg, var(--background));
+    }
+    .continue-application > div {
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 53px;
+      position: absolute;
+      overflow: hidden;
+      border-radius: 5px 0 0 5px;
+      background: var(--background-left);
+    }
+    .continue-application > div .folder {
+      width: 23px;
+      height: 27px;
+      position: absolute;
+      left: 15px;
+      top: 13px;
+    }
+    .continue-application > div .top { left: 0; top: 0; z-index: 2; position: absolute; transform: translateX(var(--fx, 0)); transition: transform 0.4s ease var(--fd, 0.3s); }
+    .continue-application > div .top svg { width: 24px; height: 27px; display: block; fill: var(--folder); transform-origin: 0 50%; transition: transform 0.3s ease var(--fds, 0.45s); transform: perspective(120px) rotateY(var(--fr, 0deg)); }
+    .continue-application > div .folder:before, .continue-application > div .folder:after, .continue-application > div .folder .paper { content: ""; position: absolute; left: var(--l, 0); top: var(--t, 0); width: var(--w, 100%); height: var(--h, 100%); border-radius: 1px; background: var(--b, var(--folder-inner)); }
+    .continue-application > div .folder:before { box-shadow: 0 1.5px 3px var(--shadow), 0 2.5px 5px var(--shadow), 0 3.5px 7px var(--shadow); transform: translateX(var(--fx, 0)); transition: transform 0.4s ease var(--fd, 0.3s); }
+    .continue-application > div .folder:after, .continue-application > div .folder .paper { --l: 1px; --t: 1px; --w: 21px; --h: 25px; --b: var(--paper-behind); }
+    .continue-application > div .folder:after { transform: translate(var(--pbx, 0), var(--pby, 0)); transition: transform 0.4s ease var(--pbd, 0s); }
+    .continue-application > div .folder .paper { z-index: 1; --b: var(--paper); }
+    .continue-application > div .folder .paper:before, .continue-application > div .folder .paper:after { content: ""; width: var(--wp, 14px); height: 2px; border-radius: 1px; transform: scaleY(0.5); left: 3px; top: var(--tp, 3px); position: absolute; background: var(--paper-lines); box-shadow: 0 12px 0 0 var(--paper-lines), 0 24px 0 0 var(--paper-lines); }
+    .continue-application > div .folder .paper:after { --tp: 6px; --wp: 10px; }
+    .continue-application > div .pencil { height: 2px; width: 3px; border-radius: 1px 1px 0 0; top: 8px; left: 105%; position: absolute; z-index: 3; transform-origin: 50% 19px; background: var(--pencil-cap); transform: translateX(var(--pex, 0)) rotate(35deg); transition: transform 0.4s ease var(--pbd, 0s); }
+    .continue-application > div .pencil:before, .continue-application > div .pencil:after { content: ""; position: absolute; display: block; background: var(--b, linear-gradient(var(--pencil-top) 55%, var(--pencil-middle) 55.1%, var(--pencil-middle) 60%, var(--pencil-bottom) 60.1%)); width: var(--w, 5px); height: var(--h, 20px); border-radius: var(--br, 2px 2px 0 0); top: var(--t, 2px); left: var(--l, -1px); }
+    .continue-application > div .pencil:before { -webkit-clip-path: polygon(0 5%, 5px 5%, 5px 17px, 50% 20px, 0 17px); clip-path: polygon(0 5%, 5px 5%, 5px 17px, 50% 20px, 0 17px); }
+    .continue-application > div .pencil:after { --b: none; --w: 3px; --h: 6px; --br: 0 2px 1px 0; --t: 3px; --l: 3px; border-top: 1px solid var(--pencil-top); border-right: 1px solid var(--pencil-top); }
+    .continue-application:before, .continue-application:after { content: ""; position: absolute; width: 10px; height: 2px; border-radius: 1px; background: var(--color); transform-origin: 9px 1px; transform: translateX(var(--cx, 0)) scale(0.5) rotate(var(--r, -45deg)); top: 26px; right: 16px; transition: transform 0.3s; }
+    .continue-application:after { --r: 45deg; }
+    .continue-application:hover { --cx: 2px; --bg: var(--background-hover); --fx: -40px; --fr: -60deg; --fd: .15s; --fds: 0s; --pbx: 3px; --pby: -3px; --pbd: .15s; --pex: -24px; }
+    .continue-application.compact { padding: 10px 14px 10px 56px; font-size: 13px; line-height: 16px; }
+    .continue-application.compact > div { width: 44px; }
+    .continue-application.compact > div .folder { left: 10px; top: 10px; }
+    .continue-application.compact > div .pencil { left: 95%; top: 6px; transform: translateX(var(--pex, 0)) rotate(30deg); }
+
+    /* Fix: make primary action buttons legible and prevent full-width stretch */
+    #addBtn, #clearBtn {
+      font-size: 0.9375rem !important;
+      line-height: 1.2;
+      width: auto !important;
+      min-width: 120px;
+      padding: 9px 14px;
+    }
+
+    /* small-screen safety */
+    @media (max-width: 480px) {
+      .container { width: calc(100% - 24px); padding: 14px; max-height: none; }
+      .table-wrap { overflow:auto; -webkit-overflow-scrolling: touch; }
+    }
+
+    /* Enhanced color-coded styles for payment and status pills (table + form selects) */
+select.pill.paid,
+.pill.paid {
+  background: linear-gradient(90deg, rgba(16,185,129,0.14), rgba(16,185,129,0.08));
+  color: #065f46; /* darker green for contrast */
+  border: 1px solid rgba(16,185,129,0.18);
+  padding-left: 12px;
+  transition: background .14s, border-color .14s, color .14s;
+  box-shadow: none;
+}
+select.pill.notpaid,
+.pill.notpaid {
+  background: linear-gradient(90deg, rgba(239,68,68,0.14), rgba(239,68,68,0.08));
+  color: #7f1d1d; /* darker red for contrast */
+  border: 1px solid rgba(239,68,68,0.18);
+  padding-left: 12px;
+  transition: background .14s, border-color .14s, color .14s;
+  box-shadow: none;
+}
+
+/* Status variants */
+select.pill.status-pending,
+.pill.status-pending {
+  background: linear-gradient(90deg, rgba(239,68,68,0.14), rgba(239,68,68,0.06));
+  color: #7f1d1d;
+  border: 1px solid rgba(239,68,68,0.18);
+  padding-left: 12px;
+}
+select.pill.status-processing,
+.pill.status-processing {
+  background: linear-gradient(90deg, rgba(245,158,11,0.12), rgba(245,158,11,0.06));
+  color: #7a4b10;
+  border: 1px solid rgba(245,158,11,0.18);
+  padding-left: 12px;
+}
+select.pill.status-complete,
+.pill.status-complete {
+  background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(16,185,129,0.06));
+  color: #065f46;
+  border: 1px solid rgba(16,185,129,0.18);
+  padding-left: 12px;
+}
+
+/* Improve visual balance: maintain caret on the right while keeping left accent */
+select.pill {
+  background-repeat: no-repeat, no-repeat;
+  background-position: left 10px center, right 8px center;
+  background-size: 8px 8px, 12px;
+  padding-right: 30px; /* leave room for caret */
+  min-width: 100px;
+}
+
+/* small tweak for the inline table selects so they align nicely */
+#tasksTable select.pill, #paidTable select.pill {
+  vertical-align: middle;
+  height: 36px;
+  line-height: 1.05;
+}
+
+/* ensure form selects receive styles when JS toggles classes */
+
+/* ...existing code... */
+    </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Task tracker — PAN / Schedule Tribe / EPIC</h1>
+      <div class="meta">Local, fast, exportable</div>
+    </header>
+
+    <div class="card">
+      <form id="entryForm">
+        <div>
+          <label for="date">Date</label>
+          <input id="date" type="date" required />
+        </div>
+        <div>
+          <label for="name">Customer name</label>
+          <input id="name" type="text" placeholder="Full name" required />
+        </div>
+        <div>
+          <label for="service">Service</label>
+          <select id="service">
+            <option value="PAN">PAN Card</option>
+            <option value="ST">Schedule Tribe</option>
+            <option value="EPIC">EPIC / Voter ID</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label for="desc">Description / Notes</label>
+          <textarea id="desc" rows="2" placeholder="Any notes: mobile, address, who referred (friend) ..."></textarea>
+        </div>
+
+        <div>
+          <label for="amount">Amount (₹)</label>
+          <input id="amount" type="number" min="0" step="0.01" placeholder="0" />
+        </div>
+
+        <div>
+          <label for="paid">Payment</label>
+          <select id="paid" class="pill">
+            <option value="Not Paid">Not Paid</option>
+            <option value="Paid">Paid</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="status">Task status</label>
+          <select id="status" class="pill">
+            <option>Pending</option>
+            <option>Processing</option>
+            <option>Complete</option>
+          </select>
+        </div>
+
+        <div class="full actions">
+          <button id="addBtn" type="submit">Add / Save</button>
+          <button id="clearBtn" type="button" class="ghost">Clear form</button>
+          <div class="right" style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <input id="importFile" type="file" accept=".csv,application/json,.json" style="display:none" />
+            <button id="resetBtn" type="button" class="small ghost">Reset All</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="controls">
+        <select id="filterService">
+          <option value="All">All services</option>
+          <option value="PAN">PAN Card</option>
+          <option value="ST">Schedule Tribe</option>
+          <option value="EPIC">EPIC</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <select id="filterPaid">
+          <option value="All">All payments</option>
+          <option value="Paid">Paid</option>
+          <option value="Not Paid">Not Paid</option>
+        </select>
+
+        <select id="filterStatus">
+          <option value="All">All statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Processing">Processing</option>
+          <option value="Complete">Complete</option>
+        </select>
+
+        <input id="search" class="search" placeholder="Search name, notes, friend who referred..." />
+        <div class="right" id="counts" style="font-size:13px;color:var(--muted)"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tasksTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Service</th>
+              <th>Notes</th>
+              <th>Amount</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- export for main table -->
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button id="exportMainBtn" type="button" class="small ghost">Export visible table (Main)</button>
+      </div>
+    </div>
+
+    <!-- Paid & Complete container -->
+  <div class="card" id="paidCard" style="margin-top:16px;">
+    <header style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <h2 style="font-size:16px;margin:0;font-weight:600">Paid & Complete</h2>
+      <div style="margin-left:auto;color:var(--muted);font-size:13px">Auto-collected</div>
+    </header>
+    <div class="table-wrap">
+      <table id="paidTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Name</th>
+            <th>Service</th>
+            <th>Notes</th>
+            <th>Amount</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+  <!-- export for paid table -->
+  <div style="display:flex;justify-content:flex-end;margin-top:8px">
+    <button id="exportPaidBtn" type="button" class="small ghost">Export visible table (Paid & Complete)</button>
+  </div>
+ </div>
+
+  <!-- moved: export all button placed at the bottom for clarity -->
+  <div style="display:flex;justify-content:center;margin-top:14px;gap:8px;">
+    <button id="exportBtn" type="button" class="small ghost">Export visible rows (All)</button>
+    <button id="exportJsonBtn" type="button" class="small ghost">Export visible rows (JSON)</button>
+    <button id="importBtn" type="button" class="small ghost">Import CSV / JSON</button>
+  </div>
+
+    <p style="margin-top:10px;color:var(--muted);font-size:13px">Tip: click the <strong>Paid/Not Paid</strong> or a status pill to toggle quickly. Export CSV to send to your friend or keep a backup.</p>
+  </div>
+
+  <script>
+    // Simple task tracker using localStorage. Single-file, no backend.
+    const STORAGE_KEY = 'simpleTaskTracker_v1';
+    let tasks = [];
+    const $ = id => document.getElementById(id);
+
+    function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+    function load(){
+      try{ tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') || [] }catch(e){tasks=[]}
+      render();
+    }
+
+    function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); render(); }
+
+    function addEntry(e){
+      if(e) e.preventDefault();
+      const date = $('date').value || new Date().toISOString().slice(0,10);
+      const name = $('name').value.trim();
+      if(!name) return alert('Please add a customer name');
+      const service = $('service').value;
+      const desc = $('desc').value.trim();
+      const amount = Number($('amount').value || 0);
+      const paid = $('paid').value;
+      const status = $('status').value;
+      const id = uid();
+      tasks.unshift({id,date,name,service,desc,amount,paid,status});
+      save();
+      // reset will restore defaults (date defaultValue is set on load)
+      $('entryForm').reset();
+    }
+
+    function render(){
+      const tbody = document.querySelector('#tasksTable tbody'); tbody.innerHTML='';
+      const paidTbody = document.querySelector('#paidTable tbody'); if(paidTbody) paidTbody.innerHTML='';
+
+      const fService = $('filterService').value;
+      const fPaid = $('filterPaid').value;
+      const fStatus = $('filterStatus').value;
+      const q = $('search').value.trim().toLowerCase();
+
+      let visible = 0, paidCount = 0;
+      tasks.forEach(t => {
+        if(fService!=='All' && t.service !== fService) return;
+        if(fPaid!=='All' && t.paid !== fPaid) return;
+        if(fStatus!=='All' && t.status !== fStatus) return;
+        if(q){ const hay = (t.name+' '+t.desc+' '+t.service).toLowerCase(); if(!hay.includes(q)) return; }
+
+        visible++;
+        if(t.paid==='Paid') paidCount++;
+
+        // choose destination table: paid & complete go to paidTable, others to main table
+        const destIsPaidComplete = (t.paid === 'Paid' && t.status === 'Complete');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+           <td>${t.date}</td>
+           <td>${escapeHtml(t.name)}</td>
+           <td>${t.service}</td>
+           <td>${escapeHtml(t.desc)}</td>
+           <td>₹${t.amount.toFixed(2)}</td>
+           <td>
+             <select class="pill ${t.paid==='Paid'?'paid':'notpaid'}" data-id="${t.id}" data-action="changePaid" aria-label="Payment status for ${escapeHtml(t.name)}">
+               <option value="Paid" ${t.paid==='Paid'?'selected':''}>Paid</option>
+               <option value="Not Paid" ${t.paid==='Not Paid'?'selected':''}>Not Paid</option>
+             </select>
+           </td>
+           <td>
+             <select class="pill ${t.status==='Pending'?'status-pending':t.status==='Processing'?'status-processing':'status-complete'}" data-id="${t.id}" data-action="changeStatus" aria-label="Task status for ${escapeHtml(t.name)}">
+               <option value="Pending" ${t.status==='Pending'?'selected':''}>Pending</option>
+               <option value="Processing" ${t.status==='Processing'?'selected':''}>Processing</option>
+               <option value="Complete" ${t.status==='Complete'?'selected':''}>Complete</option>
+             </select>
+           </td>
+           <td>
+             <button class="small ghost" data-id="${t.id}" data-action="edit">Edit</button>
+             <button class="small ghost" data-id="${t.id}" data-action="delete">Delete</button>
+           </td>
+         `;
+        if(destIsPaidComplete && paidTbody) paidTbody.appendChild(tr);
+        else tbody.appendChild(tr);
+      });
+
+      $('counts').textContent = `${visible} shown • ${paidCount} paid`;
+    }
+
+    function escapeHtml(s){ return (s||'').replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]) }
+
+    function handleTableClick(e){
+      const el = e.target;
+      const action = el.dataset.action; if(!action) return;
+      const id = el.dataset.id;
+      if(action==='togglePaid'){
+        const t = tasks.find(x=>x.id===id); if(!t) return;
+        t.paid = t.paid==='Paid' ? 'Not Paid' : 'Paid'; save();
+      }
+      if(action==='toggleStatus'){
+        const t = tasks.find(x=>x.id===id); if(!t) return;
+        if(t.status==='Pending') t.status='Processing'; else if(t.status==='Processing') t.status='Complete'; else t.status='Pending'; save();
+      }
+      if(action==='delete'){
+        if(!confirm('Delete this entry?')) return; tasks = tasks.filter(x=>x.id!==id); save();
+      }
+      if(action==='edit'){
+        const t = tasks.find(x=>x.id===id); if(!t) return;
+        $('date').value = t.date; $('name').value = t.name; $('service').value = t.service; $('desc').value = t.desc; $('amount').value = t.amount; $('paid').value = t.paid; $('status').value = t.status;
+  // ensure the form's paid select shows the correct pill styling
+  updateFormPaidPill($('paid'));
+        // remove old and let user resave as new entry
+        tasks = tasks.filter(x=>x.id!==id); save();
+      }
+    }
+
+    // delegated handler for inline selects in the table (payment/status)
+    function handleTableChange(e){
+      const el = e.target;
+      const action = el.dataset.action; if(!action) return;
+      const id = el.dataset.id; if(!id) return;
+      const t = tasks.find(x=>x.id===id); if(!t) return;
+      // record previous value for undo
+      const prev = { paid: t.paid, status: t.status };
+      if(action === 'changePaid'){
+        t.paid = el.value;
+        save();
+        // update pill styling class on the select to match state
+        el.classList.toggle('paid', t.paid === 'Paid');
+        el.classList.toggle('notpaid', t.paid !== 'Paid');
+        // show undo
+        recordLastChange({id, field:'paid', from: prev.paid, to: t.paid});
+      }
+      if(action === 'changeStatus'){
+        t.status = el.value;
+        save();
+        el.classList.remove('status-pending','status-processing','status-complete');
+        if(t.status === 'Pending') el.classList.add('status-pending');
+        else if(t.status === 'Processing') el.classList.add('status-processing');
+        else el.classList.add('status-complete');
+        recordLastChange({id, field:'status', from: prev.status, to: t.status});
+      }
+    }
+
+    // undo toast and logic
+    let lastChange = null;
+    let undoTimer = null;
+    function recordLastChange(change){
+      lastChange = change;
+      showUndoToast(`${change.field} changed to ${change.to}`, 6000);
+    }
+
+    // update the appearance of the form payment select so it matches the inline pills
+    function updateFormPaidPill(el){
+      if(!el) return;
+      el.classList.toggle('paid', el.value === 'Paid');
+      el.classList.toggle('notpaid', el.value !== 'Paid');
+    }
+
+    // update the appearance of the form status select so it matches table pills
+    function updateFormStatusPill(el){
+      if(!el) return;
+      el.classList.remove('status-pending','status-processing','status-complete');
+      if(el.value === 'Pending') el.classList.add('status-pending');
+      else if(el.value === 'Processing') el.classList.add('status-processing');
+      else el.classList.add('status-complete');
+    }
+
+    function showUndoToast(text, ms){
+      let container = document.getElementById('undoToast');
+      if(!container){
+        container = document.createElement('div');
+        container.id = 'undoToast';
+        container.className = 'undo-toast';
+        container.innerHTML = `<span id="undoText"></span><div style="margin-left:8px"><button id="undoBtn">Undo</button></div>`;
+        document.body.appendChild(container);
+        document.getElementById('undoBtn').addEventListener('click', performUndo);
+      }
+      document.getElementById('undoText').textContent = text;
+      container.style.display = 'flex';
+      if(undoTimer) clearTimeout(undoTimer);
+      if(ms) undoTimer = setTimeout(()=>{ container.style.display='none'; lastChange=null; }, ms);
+    }
+
+    function performUndo(){
+      if(!lastChange) return;
+      const t = tasks.find(x=>x.id===lastChange.id); if(!t) return;
+      t[lastChange.field] = lastChange.from;
+      save();
+      // hide toast and clear
+      const container = document.getElementById('undoToast'); if(container) container.style.display='none';
+      lastChange = null; if(undoTimer) clearTimeout(undoTimer);
+    }
+
+    function exportCSV(target = 'all'){
+      // build rows from currently visible items (respects filters/search) and target table
+      const fService = $('filterService').value;
+      const fPaid = $('filterPaid').value;
+      const fStatus = $('filterStatus').value;
+      const q = ($('search').value||'').trim().toLowerCase();
+
+      const rows = [['id','date','name','service','desc','amount','paid','status']];
+      const src = tasks.slice().reverse(); // keep same chronological order as before
+      src.forEach(t=>{
+        if(fService!=='All' && t.service !== fService) return;
+        if(fPaid!=='All' && t.paid !== fPaid) return;
+        if(fStatus!=='All' && t.status !== fStatus) return;
+        if(q){ const hay = (t.name+' '+t.desc+' '+t.service).toLowerCase(); if(!hay.includes(q)) return; }
+        const isPaidComplete = (t.paid === 'Paid' && t.status === 'Complete');
+        if(target === 'main' && isPaidComplete) return;
+        if(target === 'paid' && !isPaidComplete) return;
+        rows.push([t.id,t.date,t.name,t.service,t.desc,t.amount,t.paid,t.status]);
+      });
+      if(rows.length <= 1) return alert('No entries to export');
+      const csv = rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url;
+      const name = target === 'paid' ? 'tasks_paid_complete_export.csv' : target === 'main' ? 'tasks_main_export.csv' : 'tasks_export.csv';
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importCSVFile(file){
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const text = reader.result;
+        const lines = text.split('\n').filter(Boolean);
+        if(!lines.length) return alert('Empty file');
+        const header = lines.shift().split(',').map(h=>h.replace(/^"|"$/g,''));
+        const idx = (h)=> header.indexOf(h);
+        const parsed = lines.map(line=>{
+          // naive CSV split that handles simple quoted fields
+          const parts = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
+          const strip = s=>s.replace(/^"|"$/g,'').replace(/""/g,'"');
+          return {
+            id: strip(parts[idx('id')]||'') || uid(),
+            date: strip(parts[idx('date')]||'') || new Date().toISOString().slice(0,10),
+            name: strip(parts[idx('name')]||''),
+            service: strip(parts[idx('service')]||'') || 'Other',
+            desc: strip(parts[idx('desc')]||''),
+            amount: Number(strip(parts[idx('amount')]||'0')),
+            paid: strip(parts[idx('paid')]||'') || 'Not Paid',
+            status: strip(parts[idx('status')]||'') || 'Pending'
+          }
+        });
+        tasks = parsed.concat(tasks);
+        save();
+        alert('Imported ' + parsed.length + ' rows');
+      };
+      reader.readAsText(file);
+    }
+
+    // Export visible rows as JSON (respects filters/search and target if provided)
+    function exportJSON(target = 'all'){
+      const fService = $('filterService').value;
+      const fPaid = $('filterPaid').value;
+      const fStatus = $('filterStatus').value;
+      const q = ($('search').value||'').trim().toLowerCase();
+
+      const out = [];
+      const src = tasks.slice().reverse();
+      src.forEach(t=>{
+        if(fService!=='All' && t.service !== fService) return;
+        if(fPaid!=='All' && t.paid !== fPaid) return;
+        if(fStatus!=='All' && t.status !== fStatus) return;
+        if(q){ const hay = (t.name+' '+t.desc+' '+t.service).toLowerCase(); if(!hay.includes(q)) return; }
+        const isPaidComplete = (t.paid === 'Paid' && t.status === 'Complete');
+        if(target === 'main' && isPaidComplete) return;
+        if(target === 'paid' && !isPaidComplete) return;
+        out.push(t);
+      });
+      if(out.length === 0) return alert('No entries to export');
+      const blob = new Blob([JSON.stringify(out, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'tasks_export.json'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // Import JSON file which should be an array of task objects
+    function importJSONFile(file){
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const data = JSON.parse(reader.result);
+          if(!Array.isArray(data)) return alert('Invalid JSON: expected an array of tasks');
+          // sanitize and normalize each item
+          const parsed = data.map(i=>({
+            id: i.id || uid(),
+            date: i.date || new Date().toISOString().slice(0,10),
+            name: String(i.name || '').trim(),
+            service: i.service || 'Other',
+            desc: i.desc || '',
+            amount: Number(i.amount || 0),
+            paid: i.paid || 'Not Paid',
+            status: i.status || 'Pending'
+          }));
+          tasks = parsed.concat(tasks);
+          save();
+          alert('Imported ' + parsed.length + ' rows from JSON');
+        }catch(err){ alert('Failed to parse JSON: ' + err.message); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAll(){ if(!confirm('Clear all saved tasks? This cannot be undone.')) return; tasks=[]; save(); }
+
+    // events
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // set date input to today's date and keep as default so form.reset() restores it
+      const today = new Date().toISOString().slice(0,10);
+      const dateInput = $('date');
+      if(dateInput){
+        dateInput.value = today;
+        dateInput.defaultValue = today;
+      }
+
+      load();
+      $('entryForm').addEventListener('submit', addEntry);
+      $('clearBtn').addEventListener('click', ()=>$('entryForm').reset());
+      // ensure reset keeps the current default date
+      $('entryForm').addEventListener('reset', ()=>{ if($('date')) $('date').value = $('date').defaultValue; });
+  // keep the form paid select visually in sync
+  const formPaid = $('paid'); if(formPaid){ updateFormPaidPill(formPaid); formPaid.addEventListener('change', ()=>updateFormPaidPill(formPaid)); }
+  // keep the form status select visually in sync as well
+  const formStatus = $('status'); if(formStatus){ updateFormStatusPill(formStatus); formStatus.addEventListener('change', ()=>updateFormStatusPill(formStatus)); }
+
+  const tbodyEl = document.querySelector('#tasksTable tbody');
+  tbodyEl.addEventListener('click', handleTableClick);
+  tbodyEl.addEventListener('change', handleTableChange);
+      // keyboard support: toggle on Space/Enter when focused on a pill-like select
+      tbodyEl.addEventListener('keydown', function(e){
+       const el = e.target;
+       if(!el || !el.dataset || !el.dataset.action) return;
+       if(e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter'){
+         e.preventDefault();
+         // cycle values depending on action
+         if(el.dataset.action === 'changePaid'){
+           el.value = (el.value === 'Paid') ? 'Not Paid' : 'Paid';
+           const ev = new Event('change', {bubbles:true}); el.dispatchEvent(ev);
+         }
+         if(el.dataset.action === 'changeStatus'){
+           const order = ['Pending','Processing','Complete'];
+           const idx = order.indexOf(el.value);
+           el.value = order[(idx + 1) % order.length];
+           const ev = new Event('change', {bubbles:true}); el.dispatchEvent(ev);
+         }
+       }
+      });
+
+  // attach delegated handlers to both main and paid table bodies
+  const tbodyEls = Array.from(document.querySelectorAll('#tasksTable tbody, #paidTable tbody'));
+  tbodyEls.forEach(el=>{
+    el.addEventListener('click', handleTableClick);
+    el.addEventListener('change', handleTableChange);
+    // keyboard support: toggle on Space/Enter when focused on a pill-like select
+    el.addEventListener('keydown', function(e){
+       const el = e.target;
+       if(!el || !el.dataset || !el.dataset.action) return;
+       if(e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter'){
+         e.preventDefault();
+         // cycle values depending on action
+         if(el.dataset.action === 'changePaid'){
+           el.value = (el.value === 'Paid') ? 'Not Paid' : 'Paid';
+           const ev = new Event('change', {bubbles:true}); el.dispatchEvent(ev);
+         }
+         if(el.dataset.action === 'changeStatus'){
+           const order = ['Pending','Processing','Complete'];
+           const idx = order.indexOf(el.value);
+           el.value = order[(idx + 1) % order.length];
+           const ev = new Event('change', {bubbles:true}); el.dispatchEvent(ev);
+         }
+       }
+    });
+  });
+
+      $('filterService').addEventListener('change', render);
+      $('filterPaid').addEventListener('change', render);
+      $('filterStatus').addEventListener('change', render);
+      $('search').addEventListener('input', render);
+      $('exportBtn').addEventListener('click', exportCSV);
+      // export buttons for each table
+      const exportMainBtn = $('exportMainBtn'); if(exportMainBtn) exportMainBtn.addEventListener('click', ()=>exportCSV('main'));
+      const exportPaidBtn = $('exportPaidBtn'); if(exportPaidBtn) exportPaidBtn.addEventListener('click', ()=>exportCSV('paid'));
+      $('resetBtn').addEventListener('click', resetAll);
+      // import button: open file selector and handle CSV or JSON import
+      const importBtn = $('importBtn'); if(importBtn) importBtn.addEventListener('click', ()=>$('importFile').click());
+      $('importFile').addEventListener('change', e=>{
+        const f = e.target.files[0]; if(!f) return; const name = f.name.toLowerCase();
+        if(name.endsWith('.json') || f.type === 'application/json') importJSONFile(f);
+        else importCSVFile(f);
+        e.target.value='';
+      });
+
+      // Export JSON button
+      const exportJsonBtn = $('exportJsonBtn'); if(exportJsonBtn) exportJsonBtn.addEventListener('click', ()=>exportJSON());
+    });
+  </script>
+</body>
+</html>
