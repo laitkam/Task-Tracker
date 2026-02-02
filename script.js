@@ -72,6 +72,8 @@ function render() {
     const q = $('search').value.trim().toLowerCase();
 
     let visible = 0, paidCount = 0;
+    let taskSNo = 1;
+    let archiveSNo = 1;
 
     tasks.forEach(t => {
         // Filters
@@ -88,9 +90,11 @@ function render() {
 
         // Determine table destination
         const destIsPaidComplete = (t.paid === 'Paid' && t.status === 'Complete');
+        const sno = destIsPaidComplete ? archiveSNo++ : taskSNo++;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
+            <td>${sno}</td>
             <td>${t.date}</td>
             <td><strong>${escapeHtml(t.name)}</strong></td>
             <td><span class="pill" style="background: var(--glass); border: 1px solid var(--border)">${t.service}</span></td>

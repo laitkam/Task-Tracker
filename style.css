@@ -288,6 +288,10 @@ th {
   letter-spacing: 0.5px;
 }
 
+th:first-child {
+  text-align: center;
+}
+
 td {
   padding: 16px;
   border-bottom: 1px solid var(--border);
@@ -308,24 +312,31 @@ td {
 
 /* Specific Column Widths */
 td:nth-child(1) {
+  width: 60px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Date */
+td:nth-child(2) {
   white-space: nowrap;
   width: 100px;
 }
 
-/* Date */
-td:nth-child(5) {
+/* Amount */
+td:nth-child(6) {
   white-space: nowrap;
   width: 110px;
 }
 
-/* Amount */
-td:nth-child(6),
-td:nth-child(7) {
+/* Paid & Status selects */
+td:nth-child(7),
+td:nth-child(8) {
   width: 140px;
 }
 
-/* Paid & Status selects */
-td:nth-child(8) {
+/* Actions */
+td:nth-child(9) {
   width: 120px;
 }
 
