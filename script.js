@@ -441,15 +441,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!$('statTotalItems')) return;
 
         const totalItems = tasks.length;
-        const paidItems = tasks.filter(t => t.paid === 'Paid').length;
-        const pendingItems = tasks.filter(t => t.status === 'Pending').length;
+        const paidCount = tasks.filter(t => t.paid === 'Paid').length;
+        const unpaidCount = totalItems - paidCount;
+
+        const pendingCount = tasks.filter(t => t.status === 'Pending').length;
+        const processingCount = tasks.filter(t => t.status === 'Processing').length;
+        const completeCount = tasks.filter(t => t.status === 'Complete').length;
+
         const unpaidAmount = tasks
             .filter(t => t.paid !== 'Paid')
             .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
         $('statTotalItems').textContent = totalItems;
-        $('statPaidItems').textContent = paidItems;
-        $('statPendingItems').textContent = pendingItems;
+        if ($('statPaidCount')) $('statPaidCount').textContent = paidCount;
+        if ($('statUnpaidCount')) $('statUnpaidCount').textContent = unpaidCount;
+        if ($('statPendingStatus')) $('statPendingStatus').textContent = pendingCount;
+        if ($('statProcessingStatus')) $('statProcessingStatus').textContent = processingCount;
+        if ($('statCompleteStatus')) $('statCompleteStatus').textContent = completeCount;
+
         if ($('statUnpaidAmount')) {
             $('statUnpaidAmount').textContent = unpaidAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }

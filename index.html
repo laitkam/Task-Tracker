@@ -107,24 +107,39 @@
         <!-- Task Summary / Stats could go here later -->
         <section class="card">
           <h2><span>📈</span> Quick Summary</h2>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-            <div class="pill" style="padding: 20px; text-align: center; background: var(--glass);">
-              <div style="font-size: 24px; font-weight: 700;" id="statTotalItems">0</div>
-              <div style="font-size: 13px; color: var(--text-muted);">Total Active Tasks</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+            <div class="pill" style="padding: 16px; text-align: center; background: var(--glass);">
+              <div style="font-size: 20px; font-weight: 700;" id="statTotalItems">0</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Total Tasks</div>
             </div>
-            <div class="pill" style="padding: 20px; text-align: center; background: rgba(16, 185, 129, 0.1);">
-              <div style="font-size: 24px; font-weight: 700; color: var(--accent-green);" id="statPaidItems">0</div>
-              <div style="font-size: 13px; color: var(--text-muted);">Paid Tasks</div>
+            <div class="pill" style="padding: 16px; text-align: center; background: rgba(16, 185, 129, 0.1);">
+              <div style="font-size: 20px; font-weight: 700; color: var(--accent-green);" id="statPaidCount">0</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Paid Tasks</div>
             </div>
-            <div class="pill" style="padding: 20px; text-align: center; background: rgba(239, 68, 68, 0.1);">
-              <div style="font-size: 24px; font-weight: 700; color: var(--accent-red);" id="statPendingItems">0</div>
-              <div style="font-size: 13px; color: var(--text-muted);">Pending Status</div>
+            <div class="pill" style="padding: 16px; text-align: center; background: rgba(239, 68, 68, 0.1);">
+              <div style="font-size: 20px; font-weight: 700; color: var(--accent-red);" id="statUnpaidCount">0</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Unpaid Tasks</div>
             </div>
-            <div class="pill" style="padding: 20px; text-align: center; background: rgba(245, 158, 11, 0.12);">
-              <div style="font-size: 24px; font-weight: 700; color: var(--accent-yellow);">₹<span
-                  id="statUnpaidAmount">0.00</span></div>
-              <div style="font-size: 13px; color: var(--text-muted);">Unpaid Amount</div>
+            <div class="pill" style="padding: 16px; text-align: center; background: rgba(239, 68, 68, 0.1);">
+              <div style="font-size: 20px; font-weight: 700; color: var(--accent-red);" id="statPendingStatus">0</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Pending</div>
             </div>
+            <div class="pill" style="padding: 16px; text-align: center; background: rgba(245, 158, 11, 0.1);">
+              <div style="font-size: 20px; font-weight: 700; color: var(--accent-yellow);" id="statProcessingStatus">0
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted);">Processing</div>
+            </div>
+            <div class="pill" style="padding: 16px; text-align: center; background: rgba(16, 185, 129, 0.1);">
+              <div style="font-size: 20px; font-weight: 700; color: var(--accent-green);" id="statCompleteStatus">0
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted);">Complete</div>
+            </div>
+          </div>
+          <div
+            style="margin-top: 16px; padding: 12px; background: rgba(245, 158, 11, 0.1); border-radius: 12px; text-align: center;">
+            <div style="font-size: 13px; color: var(--text-muted);">Total Unpaid Amount</div>
+            <div style="font-size: 20px; font-weight: 800; color: var(--accent-yellow);">₹<span
+                id="statUnpaidAmount">0.00</span></div>
           </div>
         </section>
       </div>

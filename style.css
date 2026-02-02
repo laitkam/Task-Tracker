@@ -312,7 +312,7 @@ td {
 
 /* Specific Column Widths */
 td:nth-child(1) {
-  width: 60px;
+  width: 50px;
   text-align: center;
   color: var(--text-muted);
 }
@@ -320,24 +320,30 @@ td:nth-child(1) {
 /* Date */
 td:nth-child(2) {
   white-space: nowrap;
-  width: 100px;
+  width: 90px;
+}
+
+/* Name & Service - prevent wrapping */
+td:nth-child(3),
+td:nth-child(4) {
+  white-space: nowrap;
 }
 
 /* Amount */
 td:nth-child(6) {
   white-space: nowrap;
-  width: 110px;
+  width: 100px;
 }
 
 /* Paid & Status selects */
 td:nth-child(7),
 td:nth-child(8) {
-  width: 140px;
+  width: 110px;
 }
 
 /* Actions */
 td:nth-child(9) {
-  width: 120px;
+  width: 100px;
 }
 
 /* Actions */
@@ -390,8 +396,8 @@ select.pill {
   border: 1px solid var(--border);
   background-color: rgba(15, 23, 42, 0.5);
   appearance: none;
-  padding: 6px 32px 6px 12px;
-  min-width: 120px;
+  padding: 6px 28px 6px 10px;
+  min-width: 90px;
   height: 32px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3E%3Cpath d='M6 7l4 4 4-4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
